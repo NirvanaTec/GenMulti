@@ -1,7 +1,7 @@
-# Nirvana Gen Multi | Low
+# Nirvana Gen Multi | High
 
 #### 介绍
- - 适用于 JDK1.8 的 Minecraft Forge MDK
+ - 适用于 JDK21 的 Minecraft Forge MDK
  - 多种版本，源码大致相同，该怎么节省时间？使用 GenMulti 快速编译
  - 不同版本的子项目，皆在同一个项目中！
 
@@ -11,7 +11,7 @@
 
 #### 优点
 1. 使用 tencent gradle 加速镜像
-2. 使用 com.github.ccbluex:ForgeGradle 新 ForgeGradle
+2. 使用 minecraftforge.gradle 官方新 gradle
 3. 使用 jvmdowngrader 自动降级功能 [快速适配]
 
 #### 开源来源

@@ -12,38 +12,134 @@ buildscript {
         mavenCentral()
         gradlePluginPortal()
     }
+
     dependencies {
-        classpath 'com.github.ccbluex:ForgeGradle:a3d86a59c0'
+        classpath "net.minecraftforge.gradle:ForgeGradle:6.0.+"
         classpath "xyz.wagyourtail.jvmdowngrader:gradle-plugin:1.3.3"
     }
 }
 
-apply plugin: 'net.minecraftforge.gradle.forge'
-
-minecraft {
-    version = "1.8.9-11.15.1.2318-1.8.9"
-    runDir = "run"
-    mappings = "stable_22"
-    makeObfSourceJar = false
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.+'
 }
 
-configurations {
-    external
-    compile.extendsFrom(external)
-    runtimeOnly.canBeResolved = true
+dependencies {
+    minecraft "net.minecraftforge:forge:1.20.1-47.4.0"
+}
+
+minecraft {
+    mappings channel: "official", version: "1.20.1"
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
 }
 
 allprojects {
 
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+    }
+
     compileJava {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         compileJava.options.encoding = 'GBK'
+    }
+
+    configurations {
+        library
+        implementation.extendsFrom(library)
     }
 
 }
 
-subprojects{
+subprojects {
+
+    // Kinda ugly but easier than having multiple constants
+    def mcVersion = project.hasProperty("mcVersion") ? project.mcVersion : project.forge_version.split("-")[0]
+
+    // Used to execute code only for specific submodules
+    def versionId = Integer.parseInt(mcVersion.replace(".", ""))
+
+    def applyFg = project.hasProperty("applyFg") ? Boolean.parseBoolean(project.applyFg) : true
+    if (applyFg) {
+        apply plugin: "net.minecraftforge.gradle"
+
+        minecraft {
+            mappings channel: 'official', version: mcVersion
+            runs {
+                client {
+                    workingDirectory project.file('run')
+                    ideaModule "${rootProject.name}.${project.name}.main"
+
+                    property 'forge.logging.markers', 'REGISTRIES'
+                    property 'forge.logging.console.level', 'debug'
+
+                    mods {
+                        "${mod_id}" {
+                            source sourceSets.main
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    base {
+        archivesName = project.archives_name
+        version = project.mod_version
+    }
+
+    if (versionId >= 1_20_6) {
+        compileJava {
+            sourceCompatibility = "21"
+            targetCompatibility = "21"
+        }
+    }
+
+    dependencies {
+        library project(":")
+
+        if (applyFg) {
+            minecraft "net.minecraftforge:forge:${forge_version}"
+
+            // 添加必要的库依赖
+            implementation "org.slf4j:slf4j-api:2.0.17"
+
+            if (versionId >= 1_20_6) {
+                compileOnly("net.neoforged.fancymodloader:loader:2.0.20") { transitive = false }
+                compileOnly("net.neoforged:bus:8.0.5") { transitive = false }
+            }
+        }
+    }
 
     // 处理资源文件
     processResources {
@@ -57,6 +153,7 @@ subprojects{
                 "mod_version": project.mod_version,
                 "mod_description": project.mod_description,
                 "mod_author": project.mod_authors,
+                "minecraft_version": mcVersion,
         ]
 
         inputs.properties replaceProperties
@@ -81,11 +178,12 @@ subprojects{
             ])
         }
     }
-    sourceSets {
-        main.java.srcDirs += './src/main/java'
-        main.resources.srcDirs += './src/main/resources'
-    }
+
 }
 
 version = "${project.mod_version}"
 group = project.maven_group
+
+dependencies {
+    compileOnly "io.netty:netty-all:4.2.2.Final"
+}
