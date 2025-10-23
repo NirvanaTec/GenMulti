@@ -1,0 +1,20 @@
+/*
+ * 涅槃科技 and 风横
+ * https://npyyds.top/
+ * https://gitee.com/newNP/
+ * https://github.com/NirvanaTec/
+ * 最终解释权归涅槃科技所有，涅槃科技版权所有。
+ */
+package loader;
+
+import init.Core;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod(modid = "space", acceptableRemoteVersions = "*", acceptedMinecraftVersions = "*")
+public class ModLoad {
+
+    public ModLoad() {
+        new Core();
+    }
+
+}

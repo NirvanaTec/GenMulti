@@ -1,16 +1,18 @@
-# Nirvana Gen Multi
+# Nirvana Gen Multi | Low
 
 #### 介绍
-我的世界Space同款开发基础框架。
+ - 适用于 JDK1.8 的 Minecraft Forge MDK
+ - 多种版本，源码大致相同，该怎么节省时间？使用 GenMulti 快速编译
+ - 不同版本的子项目，皆在同一个项目中！
 
 #### 代码优化
-1. 您可以直接删除不需要的版本"X.X.X-Forge".
-2. 如有必要可以删除"settings.gradle"中的"include("X.X.X-Forge")"
+1. 您可以直接删除不需要的版本
+2. 如有必要可以删除"settings.gradle"中的 include "mc?.?.?"
 
-#### 开发思路
-您可以在src\main\java中开发内容，如果在编译时X.X.X-Forge出现异常，您可以选择前往X.X.X-Forge\src中开发方法，来实现多版本兼容。
-#### 缺点
-Gradle为4.10.3，因为在老forge中，不再维护，为实现多版本兼容，不能采用过高版本。
+#### 优点
+1. 使用 tencent gradle 加速镜像
+2. 使用 com.github.ccbluex:ForgeGradle 新 ForgeGradle
+3. 使用 jvmdowngrader 自动降级功能 [快速适配]
 
 #### 开源来源
 https://npyyds.top/<br>
